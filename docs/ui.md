@@ -10,7 +10,7 @@ Decisions from the UI grilling session. Terms follow `GLOSSARY.md`. Routes and a
 - **Language**: Indonesian only. Short, polite, neutral, using "Anda" and imperatives ("Tunjukkan QR ini ke petugas"). No slang. Errors say what happened and what to do next ("Sudah check-in. Nomor A12.").
 - **Build rules**: apply the installed antislop skills (`antislop`, `-ui`, `-copywriting`, `-layoutmobile`, `-human`, `-code`).
 
-## Registration `/e/<slug>`
+## Registration `/r/<slug>`
 
 - One form: name (required), phone (optional), a single "Daftar" button.
 - On success, go straight to `/t/<token>`. That URL is the participant's only handle (no account), so the page shows a banner: "Simpan halaman ini (screenshot atau bookmark) untuk ditunjukkan di pintu masuk".
