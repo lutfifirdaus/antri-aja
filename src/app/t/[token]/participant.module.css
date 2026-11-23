@@ -209,3 +209,9 @@
 .retry:active {
   transform: translateY(1px);
 }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

@@ -35,6 +35,9 @@ services:
       AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       AUTH_TRUST_HOST: ${AUTH_TRUST_HOST:-true}
       STAFF_COOKIE_SECRET: ${STAFF_COOKIE_SECRET:-}
+      # Without these, registration refuses everyone (fails closed).
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
     ports:
       - "127.0.0.1:3000:3000" # local only; compose.prod.yaml removes this and joins `web`
     networks: [private]

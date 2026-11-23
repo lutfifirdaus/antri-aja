@@ -8,9 +8,9 @@ const POLL_MS = 5000;
 
 const noopSubscribe = () => () => {};
 
-type Props = { token: string; initialView: ParticipantView; qrSvg: string };
+type Props = { token: string; initialView: ParticipantView; qrSvg: string; duplicatePhone?: boolean };
 
-export function ParticipantTicket({ token, initialView, qrSvg }: Props) {
+export function ParticipantTicket({ token, initialView, qrSvg, duplicatePhone = false }: Props) {
   const [view, setView] = useState(initialView);
   const [lastUpdated, setLastUpdated] = useState(() => new Date());
   // Times render only after hydration: server and phone clocks/time zones differ.
@@ -91,8 +91,8 @@ export function ParticipantTicket({ token, initialView, qrSvg }: Props) {
           </p>
         )}
 
-        <div aria-live="polite">
-          {deleted ? <DeletedTicket /> : ticket ? <Ticket ticket={ticket} /> : <BeforeCheckIn view={view} qrSvg={qrSvg} />}
+        <div aria-live="polite" className={styles.stack}>
+          {deleted ? <DeletedTicket /> : ticket ? <Ticket ticket={ticket} /> : <BeforeCheckIn view={view} qrSvg={qrSvg} duplicatePhone={duplicatePhone} />}
         </div>
       </main>
 
@@ -108,9 +108,15 @@ export function ParticipantTicket({ token, initialView, qrSvg }: Props) {
   );
 }
 
-function BeforeCheckIn({ view, qrSvg }: { view: ParticipantView; qrSvg: string }) {
+function BeforeCheckIn({ view, qrSvg, duplicatePhone }: { view: ParticipantView; qrSvg: string; duplicatePhone: boolean }) {
   return (
     <>
+      {duplicatePhone && (
+        <p className={`${styles.banner} ${styles.bannerWarning}`} role="status">
+          Nomor HP ini sudah pernah dipakai mendaftar di acara ini. Jika Anda mendaftar dua kali, pakai satu QR saja di
+          pintu masuk.
+        </p>
+      )}
       <section className={styles.card} aria-labelledby="qr-title">
         <h2 id="qr-title" className={styles.label}>
           Tiket atas nama

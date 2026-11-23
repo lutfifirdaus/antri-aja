@@ -12,7 +12,8 @@ Decisions from the UI grilling session. Terms follow `GLOSSARY.md`. Routes and a
 
 ## Registration `/r/<slug>`
 
-- One form: name (required), phone (optional), a single "Daftar" button.
+- One form: name (required), phone (optional), a Cloudflare Turnstile check, a single "Daftar" button. The check normally passes by itself; pressing "Daftar" before it finishes says to wait and try again. If it cannot load, the page says to reload.
+- A phone number already used at the event shows a warning on the ticket page ("Nomor HP ini sudah pernah dipakai mendaftar…"). It never blocks registration.
 - On success, go straight to `/t/<token>`. That URL is the participant's only handle (no account), so the page shows a banner: "Simpan halaman ini (screenshot atau bookmark) untuk ditunjukkan di pintu masuk".
 - Registration closed: "Pendaftaran ditutup", no form.
 - Cap reached: "Kuota penuh", no form. Closed and full are separate messages.
