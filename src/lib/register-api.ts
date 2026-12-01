@@ -7,6 +7,27 @@ export type RegisterDeps = {
   verifyTurnstile: (token: string, ip: string | null) => Promise<boolean>;
 };
 
+// Room for the longest name, phone and Turnstile token (2048 characters), with slack.
+const MAX_BODY_BYTES = 8 * 1024;
+
+/** The body as text, or null once it passes the limit. Stops reading there instead of buffering the rest. */
+async function readLimitedText(request: Request, limit: number): Promise<string | null> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 const noStore = { "Cache-Control": "no-store" };
 
 function json(body: unknown, status: number) {
@@ -17,7 +38,9 @@ export function createRegisterHandler({ prisma, verifyTurnstile }: RegisterDeps)
   return async function register(request: Request, slug: string): Promise<Response> {
     let body: unknown;
     try {
-      body = await request.json();
+      const text = await readLimitedText(request, MAX_BODY_BYTES);
+      if (text === null) return json({ error: "invalid_body" }, 413);
+      body = JSON.parse(text);
     } catch {
       return json({ error: "invalid_body" }, 400);
     }

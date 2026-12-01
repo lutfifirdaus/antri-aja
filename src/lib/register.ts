@@ -13,6 +13,9 @@ export type RegisterResult =
 
 type LockedEvent = { id: string; registrationOpen: boolean; maxParticipants: number | null };
 
+// Postgres cannot store NUL, so reaching the database with one is a 500.
+const hasNul = (text: string) => text.includes("\u0000");
+
 function isUniqueViolation(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
 }
@@ -24,10 +27,12 @@ function isUniqueViolation(e: unknown): boolean {
  */
 export async function registerParticipant(db: PrismaClient, input: RegisterInput): Promise<RegisterResult> {
   const name = input.name.trim();
-  if (!name || name.length > MAX_NAME_LENGTH) return { ok: false, reason: "invalid_name" };
+  if (!name || name.length > MAX_NAME_LENGTH || hasNul(name)) return { ok: false, reason: "invalid_name" };
 
   const phone = input.phone?.trim() || null;
-  if (phone && phone.length > MAX_PHONE_LENGTH) return { ok: false, reason: "invalid_phone" };
+  if (phone && (phone.length > MAX_PHONE_LENGTH || hasNul(phone))) return { ok: false, reason: "invalid_phone" };
+
+  if (hasNul(input.slug)) return { ok: false, reason: "not_found" };
 
   for (let attempt = 0; ; attempt++) {
     try {

@@ -32,6 +32,17 @@ afterEach(async () => {
 });
 
 describe("POST register", () => {
+  it("refuses an oversized body with 413 before checking the captcha", async () => {
+    const event = await makeEvent();
+    let verified = false;
+    const verify = async () => (verified = true);
+    const res = await handler(verify)(post({ name: "A", turnstileToken: "ok", pad: "a".repeat(20_000) }), event.slug);
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: "invalid_body" });
+    expect(verified).toBe(false);
+    expect(await prisma.participant.count({ where: { eventId: event.id } })).toBe(0);
+  });
+
   it("registers and returns 201 with the token, never the phone number", async () => {
     const event = await makeEvent();
     const res = await handler()(post({ name: "Siti", phone: "08123", turnstileToken: "ok" }), event.slug);

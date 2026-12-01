@@ -13,6 +13,8 @@ export const metadata: Metadata = {
 
 export default async function RegisterPage({ params }: PageProps<"/r/[slug]">) {
   const { slug } = await params;
+  // Postgres rejects NUL, so such a slug can match no event.
+  if (decodeURIComponent(slug).includes("\u0000")) notFound();
   const event = await getPrisma().event.findUnique({
     where: { slug },
     select: { name: true, registrationOpen: true, maxParticipants: true, _count: { select: { participants: true } } },

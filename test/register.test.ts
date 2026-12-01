@@ -118,6 +118,20 @@ describe("registerParticipant", () => {
     expect(await db.participant.count({ where: { eventId: event.id } })).toBe(1);
   });
 
+  it("refuses text containing a NUL character, which Postgres cannot store", async () => {
+    const event = await makeEvent();
+    const nul = String.fromCharCode(0);
+    expect(await registerParticipant(db, { slug: event.slug, name: `A${nul}B` })).toEqual({
+      ok: false,
+      reason: "invalid_name",
+    });
+    expect(await registerParticipant(db, { slug: event.slug, name: "A", phone: `08${nul}1` })).toEqual({
+      ok: false,
+      reason: "invalid_phone",
+    });
+    expect(await registerParticipant(db, { slug: `x${nul}`, name: "A" })).toEqual({ ok: false, reason: "not_found" });
+  });
+
   it("rejects an empty or blank name", async () => {
     const event = await makeEvent();
     for (const name of ["", "   "]) {
