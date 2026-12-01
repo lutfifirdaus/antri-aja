@@ -17,11 +17,11 @@ declare global {
 
 const MESSAGES: Record<string, string> = {
   invalid_name: "Isi nama Anda.",
-  invalid_phone: "Nomor HP terlalu panjang.",
+  invalid_phone: "Nomor HP terlalu panjang. Periksa lagi nomornya.",
   invalid_body: "Data tidak terbaca. Muat ulang halaman, lalu coba lagi.",
-  closed: "Pendaftaran ditutup.",
-  full: "Kuota penuh.",
-  not_found: "Acara tidak ditemukan.",
+  closed: "Pendaftaran ditutup. Tanyakan ke penyelenggara acara.",
+  full: "Kuota penuh. Tanyakan ke penyelenggara acara.",
+  not_found: "Acara tidak ditemukan. Minta tautan yang benar ke penyelenggara.",
   captcha_failed: "Verifikasi gagal. Coba lagi.",
   captcha_unavailable: "Verifikasi belum bisa dilakukan. Coba lagi sebentar lagi.",
 };
@@ -34,6 +34,7 @@ export function RegisterForm({ slug, siteKey }: { slug: string; siteKey: string 
   const [token, setToken] = useState("");
   const [widgetError, setWidgetError] = useState(false);
   const [nameError, setNameError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -70,6 +71,7 @@ export function RegisterForm({ slug, siteKey }: { slug: string; siteKey: string 
     const phone = String(data.get("phone") ?? "").trim();
 
     setFormError("");
+    setPhoneError("");
     if (!name) {
       setNameError(MESSAGES.invalid_name);
       nameEl.current?.focus();
@@ -94,10 +96,11 @@ export function RegisterForm({ slug, siteKey }: { slug: string; siteKey: string 
       });
       const body = (await res.json().catch(() => ({}))) as { token?: string; duplicatePhone?: boolean; error?: string };
       if (res.status === 201 && body.token) {
-        router.push(`/t/${encodeURIComponent(body.token)}?baru=1${body.duplicatePhone ? "&dup=1" : ""}`);
+        router.push(`/t/${encodeURIComponent(body.token)}${body.duplicatePhone ? "?dup=1" : ""}`);
         return;
       }
-      setFormError(MESSAGES[body.error ?? ""] ?? "Pendaftaran gagal. Coba lagi.");
+      if (body.error === "invalid_phone") setPhoneError(MESSAGES.invalid_phone);
+      else setFormError(MESSAGES[body.error ?? ""] ?? "Pendaftaran gagal. Coba lagi.");
       if (body.error === "closed" || body.error === "full") router.refresh();
     } catch {
       setFormError("Tidak bisa terhubung. Periksa sinyal Anda, lalu coba lagi.");
@@ -113,6 +116,7 @@ export function RegisterForm({ slug, siteKey }: { slug: string; siteKey: string 
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={renderWidget}
+        onError={() => setWidgetError(true)}
       />
       <form className={styles.form} onSubmit={onSubmit} noValidate aria-busy={submitting}>
         <div className="field">
@@ -136,7 +140,21 @@ export function RegisterForm({ slug, siteKey }: { slug: string; siteKey: string 
         </div>
         <div className="field">
           <label htmlFor="phone">Nomor HP (boleh dikosongkan)</label>
-          <input id="phone" name="phone" type="text" inputMode="tel" autoComplete="tel" maxLength={32} />
+          <input
+            id="phone"
+            name="phone"
+            type="text"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={32}
+            aria-invalid={phoneError ? true : undefined}
+            aria-describedby={phoneError ? "phone-error" : undefined}
+          />
+          {phoneError && (
+            <p id="phone-error" className="field-error">
+              {phoneError}
+            </p>
+          )}
         </div>
         <div ref={widgetEl} className={styles.widget} />
         {formError && (

@@ -66,10 +66,10 @@ export function ParticipantTicket({ token, initialView, qrSvg, duplicatePhone = 
   const called = ticket?.status === "called" && !deleted;
 
   useEffect(() => {
-    if (deleted) document.title = "Tiket tidak ditemukan | AntriAja";
+    if (deleted) document.title = "Tiket tidak ditemukan · AntriAja";
     else if (called && ticket) document.title = `Giliran Anda – ${ticket.number}`;
-    else if (ticket) document.title = `Nomor ${ticket.number} | AntriAja`;
-    else document.title = "Tiket antrean | AntriAja";
+    else if (ticket) document.title = `Nomor ${ticket.number} · AntriAja`;
+    else document.title = "Tiket antrean · AntriAja";
   }, [deleted, called, ticket]);
 
   const time = hydrated && lastUpdated.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });

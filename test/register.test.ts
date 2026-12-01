@@ -88,6 +88,36 @@ describe("registerParticipant", () => {
     expect(await db.participant.count({ where: { eventId: event.id } })).toBe(5);
   });
 
+  // The admin's change is written but not committed while a registration arrives.
+  async function registerDuringAdminChange(
+    eventId: string,
+    slug: string,
+    change: { registrationOpen?: boolean; maxParticipants?: number },
+  ) {
+    let pending: ReturnType<typeof registerParticipant> | undefined;
+    await db.$transaction(async (tx) => {
+      await tx.event.update({ where: { id: eventId }, data: change });
+      pending = registerParticipant(db, { slug, name: "Telat" });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    return pending!;
+  }
+
+  it("refuses a registration that overlaps the admin closing registration", async () => {
+    const event = await makeEvent();
+    const result = await registerDuringAdminChange(event.id, event.slug, { registrationOpen: false });
+    expect(result).toEqual({ ok: false, reason: "closed" });
+    expect(await db.participant.count({ where: { eventId: event.id } })).toBe(0);
+  });
+
+  it("applies a cap the admin is lowering while a registration arrives", async () => {
+    const event = await makeEvent({ maxParticipants: 10 });
+    await registerParticipant(db, { slug: event.slug, name: "Pertama" });
+    const result = await registerDuringAdminChange(event.id, event.slug, { maxParticipants: 1 });
+    expect(result).toEqual({ ok: false, reason: "full" });
+    expect(await db.participant.count({ where: { eventId: event.id } })).toBe(1);
+  });
+
   it("rejects an empty or blank name", async () => {
     const event = await makeEvent();
     for (const name of ["", "   "]) {

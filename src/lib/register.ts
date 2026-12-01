@@ -11,13 +11,16 @@ export type RegisterResult =
   | { ok: true; token: string; duplicatePhone: boolean }
   | { ok: false; reason: "not_found" | "closed" | "full" | "invalid_name" | "invalid_phone" };
 
+type LockedEvent = { id: string; registrationOpen: boolean; maxParticipants: number | null };
+
 function isUniqueViolation(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
 }
 
 /**
- * Every registration rule lives here. Registrations for one event are serialized by an advisory
- * lock, so the cap is exact even when many people submit at the same instant.
+ * The registration rules. The event row lock queues registrations for one event, so the cap is exact,
+ * and also queues them against admin edits, so a close or a new cap is never read stale.
+ * NO KEY UPDATE leaves foreign-key inserts that point at the event unblocked.
  */
 export async function registerParticipant(db: PrismaClient, input: RegisterInput): Promise<RegisterResult> {
   const name = input.name.trim();
@@ -29,13 +32,12 @@ export async function registerParticipant(db: PrismaClient, input: RegisterInput
   for (let attempt = 0; ; attempt++) {
     try {
       return await db.$transaction(async (tx) => {
-        const event = await tx.event.findUnique({
-          where: { slug: input.slug },
-          select: { id: true, registrationOpen: true, maxParticipants: true },
-        });
+        const [event] = await tx.$queryRaw<LockedEvent[]>`
+          SELECT id, registration_open AS "registrationOpen", max_participants AS "maxParticipants"
+          FROM events
+          WHERE slug = ${input.slug}
+          FOR NO KEY UPDATE`;
         if (!event) return { ok: false, reason: "not_found" } as const;
-
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${event.id}))`;
 
         if (!event.registrationOpen) return { ok: false, reason: "closed" } as const;
         if (event.maxParticipants !== null) {
