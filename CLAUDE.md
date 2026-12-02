@@ -12,6 +12,10 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Workflow skills
+
+Two packs are installed: mattpocock-skills (specs, tickets, `/implement`, `/code-review`, `/pr`) and pstack (`/pstack:create-verification-skill`, `/pstack:poteto-mode`, `/pstack:interrogate`). Each phase has one owner; never run both on one step. Most of these skills only run when the user types them, so name the command and let the user type it. Confirm before push, PR and merge, whichever skill is running. See `docs/agents/workflow.md`.
+
 <!-- antislop:start -->
 ## antislop
 For UI, copy, people, mobile layout, or code comments work, read these installed skill files directly (use these paths even if a same-named global skill exists):
