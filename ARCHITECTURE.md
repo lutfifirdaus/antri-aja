@@ -43,7 +43,7 @@ tickets      id, event_id, participant_id (UNIQUE), counter_id, number, queue_or
 ## Endpoints
 
 Public:
-- `POST /api/events/:slug/register` → participant + token (refused if closed or full)
+- `POST /api/events/:slug/register` `{name, phone?, turnstileToken}` → `{token, duplicatePhone}`. Verifies the Turnstile token with Cloudflare first (403 if it fails, 503 if Cloudflare is unreachable: fails closed). 409 `closed` or `full`, 404 unknown event, 400 invalid input, 413 for a body over 8 KiB. Needs `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
 - `GET /api/t/:token` → QR payload, ticket (number, counter, ahead count)
 - `GET /api/events/:slug/board` → per counter: now serving, waiting count
 
