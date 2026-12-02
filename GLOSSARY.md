@@ -15,6 +15,10 @@ Terms used in AntriAja v1. Use these exact words in code, issues and docs.
 | **Gate** | The entrance station where check-in scans happen. |
 | **Station** | A place staff work: the **Gate** or one **Counter**. Staff enter a station with its **PIN**. |
 | **PIN** | Short numeric code that unlocks a station. Shared by the admin separately from the station link. One PIN for the Gate per event, one per Counter. |
+| **Panitia** | The organizer running an event. Decides why and how participants' personal data is used, so it is the controller (*Pengendali*) of that data. |
+| **Operator** | Whoever runs an AntriAja instance (the hosted one, or a self-hoster). Handles data only on the panitia's instructions, so it is the processor (*Prosesor*). Controls the Admin allowlist. |
+| **Consent** | A participant's explicit agreement to the Privasi text, recorded with a time and the policy version. Required to register. |
+| **Anonymized participant** | A participant whose personal data was deleted. The ticket and its timestamps remain for statistics; nothing links them to a person. |
 | **Staff** | A person working a gate or a counter, authenticated by a station PIN link. No account. |
 | **Admin** | A person who manages events and counters, authenticated by Google sign-in on an email allowlist. |
 | **Call** | Counter staff call the next waiting ticket in their counter. Status `called`. |
